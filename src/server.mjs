@@ -290,6 +290,10 @@ export async function createTable({ config, runner, authenticate, now = () => Da
       // One after another: later agents receive what earlier agents wrote in this same turn.
       const earlier = Object.fromEntries(turn.targets.slice(0, turn.targets.indexOf(id)).filter(other => turn.replies[other].status === 'complete').map(other => [other, turn.replies[other].text.slice(0, LIMITS.replyInHistory)]));
       const request = turn.order === 'sequence' && Object.keys(earlier).length ? { ...requests[id], earlierInThisTurn: earlier, note: 'The agents listed in earlierInThisTurn already finished their part of this message. Do your part now, taking their work into account.' } : requests[id];
+      // Some CLIs keep the instructions a thread started with (Codex does on `exec resume`), so a thread begun in another mode
+      // would keep that mode's rules. Start a fresh thread instead; the shared history in the prompt carries the context over.
+      state.sessionModes ||= {};
+      if (agent.pinsPolicy && state.sessions[id] && state.sessionModes[id] !== config.mode) delete state.sessions[id];
       const session = config.sessions === 'native' && agent.kind !== 'http' ? { id: state.sessions[id] || randomUUID(), resume: !!state.sessions[id] } : null;
       let last = 0, allowAll = false;
       const result = await run(agent, promptFor(agent, request, before), {
@@ -325,6 +329,7 @@ export async function createTable({ config, runner, authenticate, now = () => Da
         if (result.status === 'complete') state.sessions[id] = agent.id === 'claude' ? session.id : result.sessionId || (session.resume ? session.id : null);
         if (!state.sessions[id]) delete state.sessions[id];
         else if (result.status === 'error' && session.resume) { delete state.sessions[id]; result.error = (result.error || '') + ' (Its saved session was dropped; the next message starts a fresh one.)'; }
+        if (state.sessions[id] && !session.resume) state.sessionModes[id] = config.mode;
       }
       if (result.limit) limits[id] = result.limit;
       if (result.status === 'error' && /usage limit|rate limit|quota/i.test(result.error || '')) limits[id] = { ...(limits[id] || {}), status: 'reached', message: result.error.slice(0, 200) };

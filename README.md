@@ -292,7 +292,7 @@ Stated plainly, because an agent bridge that overstates itself is worse than non
 | Area | Result at release 0.1.0 |
 |---|---|
 | Claude Code 2.1.321, macOS 13 (Intel), Node 22 | **Tested with a real account:** `advise`, `read` (read a project file), `build` (created a file), and session resume (recalled a word from the previous turn). |
-| Codex CLI 0.167.1 | **Partly tested:** discovery, sign-in check, every flag accepted, thread started, provider error shown in the chat. **Model replies, tool events and session resume are NOT TESTED:** the test account had reached its usage limit. |
+| Codex CLI 0.167.1, ChatGPT sign-in | **Tested with a real account:** `read` (found and read a project file, shell commands shown as tool events), `build` (created a file, then edited it), and session resume (both turns landed in the same Codex thread). Switching mode mid-conversation starts a fresh Codex thread, because a resumed thread keeps the instructions it started with; tested live. `advise` mode with a real reply, `--image` and worktree isolation are NOT TESTED with Codex. |
 | Both agents in one real turn | Tested: Claude answered while Codex returned its usage-limit error in the same turn, and neither blocked the other (screenshot below). |
 | Gemini CLI, custom CLI agents | Command building and Gemini event parsing are unit-tested against the documented formats. Real runs NOT TESTED. |
 | Model gateway | Adding agents, key storage, model listing, streaming, refusals and failures are tested against stand-in servers for both the Claude Messages API and the OpenAI chat-completions shape. NOT TESTED against any real provider, LM Studio, Ollama or RegesARC. |

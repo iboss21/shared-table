@@ -72,6 +72,21 @@ test('native sessions: each agent starts its own session, then resumes it on the
   assert.notEqual(claude[0].session.id, calls.find(call => call.agent === 'codex').session.id);
 });
 
+test('mode change: Codex starts a fresh thread, because a resumed one keeps the old mode\'s instructions; Claude keeps its session', async t => {
+  const calls = [];
+  const runner = async (agent, prompt, options) => { calls.push({ agent: agent.id, mode: options.mode, session: options.session }); return { status: 'complete', text: 'ok', durationMs: 5, activity: [], sessionId: agent.id === 'codex' && !options.session.resume ? 'thread-' + calls.length : undefined }; };
+  const { post, settle } = await table(t, { runner, argv: ['--mode', 'read'] });
+  await post('/api/message', { clientId: id(), message: 'first' }); await settle();
+  await post('/api/message', { clientId: id(), message: 'second' }); await settle();
+  await post('/api/settings', { mode: 'build' });
+  await post('/api/message', { clientId: id(), message: 'third' }); await settle();
+  await post('/api/message', { clientId: id(), message: 'fourth' }); await settle();
+  const codex = calls.filter(call => call.agent === 'codex').map(call => call.session.resume);
+  assert.deepEqual(codex, [false, true, false, true]);
+  const claude = calls.filter(call => call.agent === 'claude').map(call => call.session.resume);
+  assert.deepEqual(claude, [false, true, true, true]);
+});
+
 test('cross-review gives each agent the other answer', async t => {
   const { post, settle, calls } = await table(t);
   await post('/api/message', { clientId: id(), message: 'Pick a database' }); await settle();

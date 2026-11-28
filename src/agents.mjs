@@ -157,6 +157,8 @@ const codex = {
   id: 'codex', label: 'Codex', vendor: 'Codex CLI', format: 'jsonl',
   resumeCommand: (id, folder) => 'cd ' + JSON.stringify(folder) + ' && codex resume ' + id,
   approvals: false,
+  // `codex exec resume` keeps the developer instructions the thread started with, so a mode change needs a new thread.
+  pinsPolicy: true,
   find: (config, env) => findExecutable('codex', { configured: config.codexPath, env, extra: codexLocations(env) }),
   install: 'Install the Codex CLI (npm install -g @openai/codex), then run: codex login',
   args({ mode, config, policy, session, attachments = [] }) {
