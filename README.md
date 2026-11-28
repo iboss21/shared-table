@@ -360,6 +360,10 @@ Shared Table is free and MIT-licensed, built and maintained by a small team. If 
 
 Support pays for the hours that go into new agents, testing on more systems and keeping up with the CLIs as they change.
 
+## Documentation
+
+Features, architecture, operations, security, the decisions log, open items and research notes are in [docs/](docs/README.md).
+
 ## Contributing and security
 
 Pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). The trust model, and how to report a vulnerability, are in [SECURITY.md](SECURITY.md).
